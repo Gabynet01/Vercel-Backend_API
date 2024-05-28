@@ -12,8 +12,10 @@ admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
 });
 
+//default
 app.get("/", (req, res) => res.send("Express on Vercel"));
 
+// send notification endpoint
 app.post("/send-notification", (req, res) => {
   const { token, notification } = req.body;
 
@@ -31,6 +33,32 @@ app.post("/send-notification", (req, res) => {
     .catch((error) => {
       res.status(500).send({ success: false, error });
     });
+});
+
+// Calculate endpoint
+app.post('/calculate', (req, res) => {
+  const { num1, num2, operation } = req.body;
+
+  if (typeof num1 !== 'number' || typeof num2 !== 'number') {
+    return res.status(400).json({ error: 'Invalid input: num1 and num2 should be numbers' });
+  }
+
+  let result;
+  switch (operation) {
+    case 'add':
+      result = num1 + num2;
+      break;
+    case 'subtract':
+      result = num1 - num2;
+      break;
+    case 'multiply':
+      result = num1 * num2;
+      break;
+    default:
+      return res.status(400).json({ error: 'Invalid operation' });
+  }
+
+  res.json({ result });
 });
 
 const PORT = process.env.PORT || 3000;
