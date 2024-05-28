@@ -15,26 +15,34 @@ admin.initializeApp({
 //default
 app.get("/", (req, res) => res.send("Express on Vercel"));
 
-// send notification endpoint
-app.post("/send-notification", (req, res) => {
+//send notification
+app.post('/send-notification', (req, res) => {
   const { token, notification } = req.body;
 
+  if (!token || !notification) {
+    return res.status(400).send({ success: false, message: 'Token and notification are required' });
+  }
+
   const message = {
-    notification,
-    token,
+    token: token,
+    notification: {
+      title: notification.title,
+      body: notification.body,
+    },
   };
 
   admin
     .messaging()
     .send(message)
     .then((response) => {
+      console.log('Successfully sent message:', response);
       res.status(200).send({ success: true, response });
     })
     .catch((error) => {
+      console.error('Error sending message:', error);
       res.status(500).send({ success: false, error });
     });
 });
-
 // Calculate endpoint
 app.post('/calculate', (req, res) => {
   const { num1, num2, operation } = req.body;
